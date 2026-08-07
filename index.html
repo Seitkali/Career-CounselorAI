@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Компас — научная профориентация</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F2ED;
+    --paper-raised:#FBFAF6;
+    --ink:#16221E;
+    --ink-soft:#4B564F;
+    --signal:#1F7A5C;
+    --signal-dim:#DCE8E2;
+    --caution:#B5541B;
+    --caution-dim:#F4E3D3;
+    --violet:#4B3F72;
+    --violet-dim:#E6E2F0;
+    --line:#CBC6B8;
+    --line-soft:#DEDACE;
+    --danger:#A32B2B;
+    --shadow: 0 1px 2px rgba(22,34,30,.06), 0 8px 24px rgba(22,34,30,.06);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Source Serif 4', Georgia, serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono, .num, button, .eyebrow, .nav-label, .tag{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  a{color:var(--signal);}
+  button{cursor:pointer;font-size:15px;}
+  ::selection{background:var(--signal-dim);}
+
+  /* ---------- Shell ---------- */
+  #app{
+    display:flex;
+    min-height:100vh;
+  }
+  #sidebar{
+    width:236px;
+    flex-shrink:0;
+    border-right:1px solid var(--line);
+    padding:22px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  #sidebar .brand{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  #sidebar .brand .mark{
+    width:11px;height:11px;border-radius:2px;
+    background:var(--signal);
+    display:inline-block;
+    transform:rotate(45deg);
+  }
+  #sidebar .brand span{font-weight:700;font-size:17px;}
+  #sidebar .brand small{color:var(--ink-soft);font-size:11px;letter-spacing:.06em;}
+
+  #stage-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;}
+  #stage-list li{
+    font-size:12.5px;
+    padding:9px 10px;
+    border-radius:8px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:9px;
+    letter-spacing:.01em;
+  }
+  #stage-list li .dot{width:6px;height:6px;border-radius:50%;background:var(--line);flex-shrink:0;}
+  #stage-list li.done{color:var(--ink);}
+  #stage-list li.done .dot{background:var(--signal);}
+  #stage-list li.active{background:var(--paper-raised);color:var(--ink);font-weight:600;box-shadow:var(--shadow);}
+  #stage-list li.active .dot{background:var(--caution);}
+
+  #pulse-box{
+    margin-top:auto;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 12px 10px;
+    background:var(--paper-raised);
+  }
+  #pulse-box .eyebrow{font-size:10px;color:var(--ink-soft);letter-spacing:.08em;display:flex;justify-content:space-between;margin-bottom:6px;}
+  #pulse-svg{width:100%;height:34px;display:block;}
+  #pulse-note{font-size:10.5px;color:var(--ink-soft);margin-top:4px;line-height:1.4;}
+
+  #main{
+    flex:1;
+    padding:34px 44px 60px;
+    max-width:900px;
+  }
+  .screen{display:none;}
+  .screen.active{display:block;animation:rise .35s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .eyebrow{font-size:11px;letter-spacing:.1em;color:var(--signal);text-transform:uppercase;margin-bottom:10px;display:block;}
+  .eyebrow.caution{color:var(--caution);}
+  h1.page-title{font-size:30px;font-weight:700;margin-bottom:14px;line-height:1.15;}
+  .lede{font-size:16.5px;line-height:1.6;color:var(--ink-soft);max-width:640px;margin-bottom:22px;}
+
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px 26px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .card.caution{border-color:#DBB08A;background:linear-gradient(180deg,var(--caution-dim),var(--paper-raised) 65%);}
+  .card.violet{border-color:#C9C1E0;background:linear-gradient(180deg,var(--violet-dim),var(--paper-raised) 65%);}
+
+  .btn{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    border-radius:9px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:12px 20px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:hover{opacity:.85;}
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+  .btn.small{padding:8px 14px;font-size:13px;}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+
+  .toggle-row{display:flex;gap:10px;margin-bottom:18px;}
+  .toggle-pill{
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    border-radius:999px;
+    padding:9px 16px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .toggle-pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .check-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:14px;line-height:1.5;}
+  .check-row input{margin-top:4px;}
+
+  .qcounter{font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .qtext{font-size:19px;font-weight:600;font-family:'Space Grotesk',sans-serif;margin-bottom:18px;line-height:1.4;}
+  .opt-grid{display:flex;flex-direction:column;gap:10px;}
+  .opt{
+    border:1px solid var(--line);
+    background:var(--paper);
+    border-radius:10px;
+    padding:13px 16px;
+    text-align:left;
+    font-family:'Source Serif 4',serif;
+    font-size:15.5px;
+    line-height:1.45;
+    transition:border-color .12s, background .12s;
+  }
+  .opt:hover{border-color:var(--signal);background:var(--signal-dim);}
+  .opt.picked{border-color:var(--signal);background:var(--signal-dim);}
+  .opt .tag{font-size:10px;color:var(--ink-soft);display:block;margin-bottom:4px;letter-spacing:.06em;}
+
+  .pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:640px){.pair-grid{grid-template-columns:1fr;}}
+
+  .progress-track{height:5px;background:var(--line-soft);border-radius:99px;margin-bottom:26px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--signal);border-radius:99px;transition:width .3s ease;}
+
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .bar-label{width:150px;font-size:13px;flex-shrink:0;}
+  .bar-track{flex:1;height:10px;background:var(--line-soft);border-radius:99px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:99px;background:var(--signal);}
+  .bar-val{width:40px;text-align:right;font-size:12.5px;color:var(--ink-soft);flex-shrink:0;}
+
+  .axis-row{margin-bottom:16px;}
+  .axis-labels{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+  .axis-labels b{font-family:'Space Grotesk',sans-serif;}
+  .axis-track{height:8px;background:var(--line-soft);border-radius:99px;position:relative;overflow:hidden;}
+  .axis-fill{height:100%;background:var(--violet);border-radius:99px;}
+
+  .career-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--paper);}
+  .career-card .top{display:flex;justify-content:space-between;align-items:baseline;}
+  .career-card .name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16.5px;}
+  .career-card .pct{font-family:'IBM Plex Mono',monospace;color:var(--signal);font-weight:600;font-size:15px;}
+  .career-card .why{font-size:14px;color:var(--ink-soft);margin-top:6px;line-height:1.5;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr;} #sidebar{display:none;} #main{padding:20px;max-width:100%;}}
+
+  .cam-wrap{position:relative;width:220px;height:165px;border-radius:10px;overflow:hidden;background:#0d1512;border:1px solid var(--line);}
+  .cam-wrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+  .cam-status{position:absolute;bottom:0;left:0;right:0;background:rgba(13,21,18,.72);color:#fff;font-size:10.5px;padding:4px 8px;font-family:'IBM Plex Mono',monospace;}
+
+  .disclaimer-strip{
+    font-size:12.5px;color:var(--ink-soft);border-top:1px dashed var(--line);
+    padding-top:12px;margin-top:16px;line-height:1.55;
+  }
+
+  /* ---- chat widget ---- */
+  #chat-toggle{
+    position:fixed;right:26px;bottom:26px;z-index:40;
+    width:54px;height:54px;border-radius:50%;
+    background:var(--ink);color:var(--paper);border:none;
+    box-shadow:var(--shadow);font-size:20px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #chat-panel{
+    position:fixed;right:26px;bottom:92px;z-index:40;
+    width:340px;max-height:460px;
+    background:var(--paper-raised);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);display:none;flex-direction:column;overflow:hidden;
+  }
+  #chat-panel.open{display:flex;}
+  #chat-head{padding:12px 14px;border-bottom:1px solid var(--line);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+  #chat-head span.sub{font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:10px;color:var(--ink-soft);display:block;}
+  #chat-log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5;}
+  .msg{max-width:88%;padding:8px 11px;border-radius:10px;}
+  .msg.user{align-self:flex-end;background:var(--signal-dim);}
+  .msg.ai{align-self:flex-start;background:var(--paper);border:1px solid var(--line);}
+  .msg.sys{align-self:center;color:var(--ink-soft);font-size:12px;font-style:italic;}
+  #chat-input-row{display:flex;border-top:1px solid var(--line);}
+  #chat-input{flex:1;border:none;padding:11px 12px;font-family:'Source Serif 4',serif;font-size:13.5px;background:transparent;}
+  #chat-input:focus{outline:none;}
+  #chat-send{border:none;background:transparent;color:var(--signal);font-weight:700;padding:0 14px;font-family:'Space Grotesk',sans-serif;}
+
+  .report-text{font-size:16px;line-height:1.75;white-space:pre-wrap;}
+  .loading-dots::after{content:'…';animation:dots 1.2s steps(4,end) infinite;}
+  @keyframes dots{0%,20%{content:'.';}40%{content:'..';}60%,100%{content:'...';}}
+
+  .faculty-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:var(--paper);}
+  .faculty-item b{font-family:'Space Grotesk',sans-serif;}
+  .footer-note{font-size:11.5px;color:var(--ink-soft);margin-top:30px;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand"><span class="mark"></span><span>Компас</span></div>
+    <small style="color:var(--ink-soft);font-size:10.5px;letter-spacing:.05em;margin-top:-14px;">НАУЧНАЯ ПРОФОРИЕНТАЦИЯ</small>
+    <ul id="stage-list"></ul>
+    <div id="pulse-box">
+      <div class="eyebrow"><span>ПУЛЬС ВОВЛЕЧЁННОСТИ</span><span id="pulse-mode">н/д</span></div>
+      <svg id="pulse-svg" viewBox="0 0 200 34" preserveAspectRatio="none"><polyline id="pulse-line" points="" fill="none" stroke="#1F7A5C" stroke-width="2"/></svg>
+      <div id="pulse-note">Дополнительный сигнал, не диагноз.</div>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <!-- ============ WELCOME ============ -->
+    <section class="screen active" data-screen="welcome">
+      <span class="eyebrow">Профориентация · оценка ~18–25 минут</span>
+      <h1 class="page-title">Узнайте, к чему у вас действительно есть склонность —<br>по методам, которые можно проверить.</h1>
+      <p class="lede">Это не гороскоп и не тест из журнала. «Компас» собирает шесть независимых сигналов — логику, профиль сильных сторон, тип мышления, интересы, поведение в рабочих кейсах и вовлечённость в моменте — и объясняет, откуда взялась каждая рекомендация.</p>
+
+      <div class="card">
+        <div class="eyebrow">Что внутри</div>
+        <div class="grid2">
+          <div class="faculty-item"><b>Логика и критическое мышление.</b> 16 вопросов: ряды, силлогизмы, базовые ставки, эффект ошибки выжившего и другие когнитивные искажения.</div>
+          <div class="faculty-item"><b>Профиль сильных сторон.</b> 21 пара утверждений (полный перебор 6 доменов + пары-перепроверки для оценки согласованности ответов).</div>
+          <div class="faculty-item"><b>Тип мышления (MBTI-подобный).</b> 28 утверждений по шкале согласия — с пометкой о научных ограничениях метода.</div>
+          <div class="faculty-item"><b>Интересы RIASEC.</b> Классическая модель Голланда.</div>
+          <div class="faculty-item"><b>Рабочие кейсы (SJT).</b> 8 сценариев — как вы реагируете на реальные ситуации.</div>
+          <div class="faculty-item"><b>Физиогномика — протестировано.</b> Почему лицо не читают как книгу, и что мы измеряем вместо этого.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Перед началом</div>
+        <div class="toggle-row">
+          <button class="toggle-pill on" id="mode-adult" onclick="setMode('adult')">Я взрослый / специалист</button>
+          <button class="toggle-pill" id="mode-student" onclick="setMode('student')">Я школьник / абитуриент</button>
+        </div>
+        <label class="check-row"><input type="checkbox" id="chk-nondiag"> Я понимаю, что это ориентир для размышления, а не медицинский или психологический диагноз.</label>
+        <label class="check-row"><input type="checkbox" id="chk-camera"> Разрешаю использовать камеру для анализа вовлечённости во время теста (можно отказаться — тест продолжит работать без камеры, на альтернативных сигналах).</label>
+        <div class="btn-row">
+          <button class="btn" id="start-btn" onclick="goCameraSetup()" disabled>Начать оценку →</button>
+        </div>
+      </div>
+      <p class="footer-note">Разработано для хакатона как MVP. ИИ-функции (живой ассистент и персональный отчёт) работают через модель Claude — см. заметку в конце отчёта о том, как переключиться на другой бэкенд при развёртывании вне Claude.</p>
+    </section>
+
+    <!-- ============ CAMERA SETUP ============ -->
+    <section class="screen" data-screen="camera">
+      <span class="eyebrow">Шаг 0 · Калибровка</span>
+      <h1 class="page-title">Настройка вовлечённости</h1>
+      <p class="lede">Если вы разрешили камеру, мы на 2–3 секунды загрузим модель распознавания выражений лица (face-api.js) прямо в браузере — видео никуда не отправляется.</p>
+      <div class="card">
+        <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">
+          <div class="cam-wrap"><video id="cam-video" autoplay muted playsinline></video><div class="cam-status" id="cam-status">Ожидание…</div></div>
+          <div style="flex:1;min-width:220px;">
+            <p style="font-size:14px;color:var(--ink-soft);line-height:1.55;" id="cam-explainer">Загружаем модель и запрашиваем доступ к камере…</p>
+            <div class="btn-row"><button class="btn" onclick="goScreen('logic')" id="cam-continue" disabled>Продолжить →</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LOGIC ============ -->
+    <section class="screen" data-screen="logic">
+      <span class="eyebrow">Модуль 1 · Логика и критическое мышление</span>
+      <div class="progress-track"><div class="progress-fill" id="logic-progress" style="width:0%"></div></div>
+      <div class="card" id="logic-card"></div>
+    </section>
+
+    <!-- ============ PERSONALITY ============ -->
+    <section class="screen" data-screen="personality">
+      <span class="eyebrow">Модуль 2 · Профиль сильных сторон</span>
+      <div class="progress-track"><div class="progress-fill" id="pers-progress" style="width:0%"></div></div>
+      <div class="card" id="pers-card"></div>
+    </section>
+
+    <!-- ============ MBTI ============ -->
+    <section class="screen" data-screen="mbti">
+      <span class="eyebrow">Модуль 3 · Тип мышления</span>
+      <div class="progress-track"><div class="progress-fill" id="mbti-progress" style="width:0%"></div></div>
+      <div class="card violet" id="mbti-card"></div>
+    </section>
+
+    <!-- ============ RIASEC ============ -->
+    <section class="screen" data-screen="riasec">
+      <span class="eyebrow">Модуль 4 · Интересы (RIASEC)</span>
+      <div class="progress-track"><div class="progress-fill" id="riasec-progress" style="width:0%"></div></div>
+      <div class="card" id="riasec-card"></div>
+    </section>
+
+    <!-- ============ SJT ============ -->
+    <section class="screen" data-screen="sjt">
+      <span class="eyebrow">Модуль 5 · Рабочие кейсы</span>
+      <div class="progress-track"><div class="progress-fill" id="sjt-progress" style="width:0%"></div></div>
+      <div class="card" id="sjt-card"></div>
+    </section>
+
+    <!-- ============ PHYSIOGNOMY MYTHBUSTER ============ -->
+    <section class="screen" data-screen="physio">
+      <span class="eyebrow caution">Модуль 6 · Мы это проверили</span>
+      <h1 class="page-title">А что насчёт лица?</h1>
+      <p class="lede">Многие популярные приложения обещают определить характер, IQ или «предназначение» по форме лица, скул или расстоянию между глазами — физиогномика. Мы честно протестировали эту идею научным методом — вот что получилось.</p>
+
+      <div class="card caution">
+        <div class="eyebrow caution">Тест физиогномики: не проходит проверку</div>
+        <p style="font-size:15px;line-height:1.65;">Систематические обзоры не находят надёжной связи между чертами лица и личностными качествами, интеллектом или профессиональной успешностью. Более того, известен конкретный механизм ложного ощущения, что «это работает»: <b>эффект ореола</b> — люди систематически приписывают более «зрелым» или симметричным лицам компетентность и надёжность, хотя эти суждения не предсказывают реальные результаты человека (это независимо показывали разные исследования восприятия лиц). То есть само чувство «по лицу видно» — реальный психологический эффект, но он живёт в голове наблюдателя, а не является сигналом, идущим от лица к характеру.</p>
+      </div>
+
+      <div class="card caution">
+        <div class="eyebrow caution">Почему мы не подключаем это как функцию</div>
+        <p style="font-size:15px;line-height:1.6;">Форма лица — это в первую очередь возраст, пол, этническое происхождение и генетика телосложения. Работающий алгоритм «характер по лицу» неизбежно опирается именно на эти признаки и выдаёт их за «личность» — то есть кодирует демографическую предвзятость под видом анализа. Именно поэтому подобные системы исторически использовались для дискриминации, а не для помощи людям, и именно поэтому в «Компасе» такой функции нет — даже в экспериментальном или шуточном виде.</p>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Что мы измеряем вместо этого</div>
+        <p style="font-size:15px;line-height:1.6;color:var(--ink-soft);">Камера в этом приложении не анализирует структуру вашего лица. Она (при вашем согласии) отслеживает <b>мимические выражения в моменте</b> — улыбку, нахмуренность, удивление — как индикатор вовлечённости и интереса к конкретному вопросу. Это называется аффективными вычислениями (affective computing), и в отличие от физиогномики, это измерение состояния «здесь и сейчас», а не приговор по чертам лица. Мы используем его как один дополнительный сигнал, а не как диагноз.</p>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="goScreen('results');renderResults();">Перейти к результатам →</button></div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="screen" data-screen="results">
+      <span class="eyebrow">Итоговый отчёт</span>
+      <h1 class="page-title" id="results-title">Ваш профиль готов</h1>
+
+      <div class="card" id="report-card">
+        <div class="eyebrow">Персональный отчёт</div>
+        <div class="report-text" id="ai-report">Готовим персональный отчёт<span class="loading-dots"></span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="eyebrow">Сильные стороны (домены)</div>
+          <div id="domain-bars"></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Интересы RIASEC</div>
+          <div id="riasec-bars"></div>
+        </div>
+      </div>
+
+      <div class="card violet">
+        <div class="eyebrow">Тип мышления</div>
+        <div id="mbti-result"></div>
+        <div class="disclaimer-strip">Модель типов личности (MBTI-подобная) популярна, но у психометристов есть обоснованные вопросы к её надёжности (повторное тестирование часто даёт другой тип) и к жёсткому делению на бинарные категории. Воспринимайте буквенный код как повод для размышления, а не как ярлык на всю жизнь.</div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Логика и вовлечённость</div>
+        <div id="logic-engagement-block"></div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">Топ профессиональных направлений</div>
+        <div id="career-list"></div>
+      </div>
+
+      <div class="card" id="student-block" style="display:none;">
+        <div class="eyebrow">Для школьников и абитуриентов</div>
+        <div id="faculty-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn ghost small" onclick="location.reload()">Пройти заново</button>
+      </div>
+      <p class="footer-note">Ни один результат в этом отчёте не является клиническим или психологическим диагнозом. Это ориентир для дальнейшего исследования — поговорите с карьерным консультантом, приёмной комиссией или наставником, прежде чем принимать решения на основе одного теста.</p>
+    </section>
+
+  </main>
+</div>
+
+<button id="chat-toggle" onclick="toggleChat()" title="Спросить ИИ-ассистента">💬</button>
+<div id="chat-panel">
+  <div id="chat-head"><div>ИИ-ассистент<span class="sub">на базе Claude · отвечает по контексту вашего теста</span></div><button class="btn ghost small" onclick="toggleChat()" style="padding:4px 8px;">✕</button></div>
+  <div id="chat-log"></div>
+  <div id="chat-input-row">
+    <input id="chat-input" placeholder="Спросите что-нибудь…" onkeydown="if(event.key==='Enter')sendChat();">
+    <button id="chat-send" onclick="sendChat()">→</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIG
+   ========================================================================= */
+const CLAUDE_MODEL = "claude-sonnet-4-6";
+
+async function callClaude(messages, system, maxTokens){
+  const body = { model: CLAUDE_MODEL, max_tokens: maxTokens || 1000, messages: messages };
+  if(system) body.system = system;
+  const res = await fetch("/api/chat", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if(data && data.content){
+    return data.content.map(b=>b.type==="text"?b.text:"").join("\n").trim();
+  }
+  throw new Error("empty-response");
+}
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+const STAGES = [
+  {id:"welcome", label:"Начало"},
+  {id:"camera", label:"Калибровка"},
+  {id:"logic", label:"Логика"},
+  {id:"personality", label:"Сильные стороны"},
+  {id:"mbti", label:"Тип мышления"},
+  {id:"riasec", label:"Интересы"},
+  {id:"sjt", label:"Кейсы"},
+  {id:"physio", label:"Миф о лице"},
+  {id:"results", label:"Результаты"}
+];
+
+const STATE = {
+  mode:"adult",
+  cameraOn:false,
+  faceApiReady:false,
+  screen:"welcome",
+  logicIndex:0, logicScore:0, logicTimes:[],
+  persIndex:0, persScores:{AN:0,CO:0,OR:0,ST:0,IS:0,IN:0}, persAnswerLog:{},
+  mbtiIndex:0, mbtiScores:{EI:0,SN:0,TF:0,JP:0}, mbtiCounts:{EI:0,SN:0,TF:0,JP:0},
+  riasecIndex:0, riasecScores:{R:0,I:0,A:0,S:0,E:0,C:0},
+  sjtIndex:0, sjtScores:{AN:0,CO:0,OR:0,ST:0,IS:0,IN:0},
+  engagementSamples:[], fallbackEngagement:[],
+  mouseMoves:0, questionStartTime:0,
+  chatHistory:[]
+};
+
+/* =========================================================================
+   DATA — LOGIC
+   ========================================================================= */
+const LOGIC_QUESTIONS = [
+  {q:"Продолжите ряд: 2, 4, 8, 16, ?", opts:["18","24","32","20"], a:2},
+  {q:"Продолжите ряд: 1, 1, 2, 3, 5, 8, ?", opts:["11","13","12","10"], a:1},
+  {q:"Все инженеры этой компании внимательны. Иван внимателен. Значит ли это, что Иван — инженер этой компании?", opts:["Да, точно","Нет, это не следует из условий","Да, но только если он мужчина","Недостаточно данных, чтобы решить — но «да» неверно логически"], a:1},
+  {q:"Все А есть Б. Некоторые Б есть В. Следует ли, что некоторые А есть В?", opts:["Да, обязательно","Нет, это не следует логически","Да, если А и В — числа","Только если Б — пустое множество"], a:1},
+  {q:"Продолжите буквенный ряд: A, C, E, G, ?", opts:["H","I","J","F"], a:1},
+  {q:"Продолжите ряд: 100, 50, 25, 12.5, ?", opts:["6","6.25","5","7.5"], a:1},
+  {q:"Продажи мороженого растут одновременно с продажами солнцезащитных очков. Значит ли это, что мороженое влияет на продажи очков?", opts:["Да, это прямая причина","Нет — вероятнее, оба показателя зависят от третьего фактора (погоды)","Да, если данные за 5 лет","Нельзя сказать без графика"], a:1},
+  {q:"«Если идёт дождь, дорога мокрая. Дорога мокрая». Значит ли это, что идёт дождь?", opts:["Да, это логично следует","Нет — дорога могла быть мокрой по другой причине (полив, разлив и т.д.)","Да, в 90% случаев","Только зимой"], a:1},
+  {q:"Кот относится к «мяуканью» так же, как собака к:", opts:["Когтям","Лаю","Шерсти","Конуре"], a:1},
+  {q:"Продолжите ряд: 3, 6, 12, 24, ?", opts:["30","36","48","42"], a:2},
+  {q:"Редкое заболевание встречается у 1 из 1000 человек. Тест на него точен в 99% случаев (и для больных, и для здоровых). Вы сдали тест, и результат положительный. Насколько вероятно, что вы действительно больны?", opts:["99% — тест почти всегда прав","Гораздо меньше 99% — реалистичная оценка около 9%, потому что здоровых людей намного больше","50%, потому что результат либо верный, либо нет","Невозможно оценить без дополнительных анализов"], a:1},
+  {q:"Вы купили невозвратный билет на концерт за 20 000 тенге. В день концерта вы плохо себя чувствуете и уже не хотите идти. Какое из рассуждений — логическая ошибка?", opts:["«Раз я уже заплатил, надо идти, иначе деньги пропадут зря» — это ошибка мышления", "«Раз я плохо себя чувствую, лучше остаться дома» — это ошибка мышления", "Оба рассуждения логически верны", "Ни одно из них не имеет отношения к логике"], a:0},
+  {q:"«Все птицы умеют летать. Пингвин — птица. Значит, пингвин умеет летать.» С точки зрения формальной логики, это рассуждение:", opts:["Логически неверно, потому что пингвины не летают","Логически верно по структуре (валидно), даже если первая посылка ложна","Не является рассуждением вообще","Верно только наполовину"], a:1},
+  {q:"Человек уверен, что определённый бренд — лучший на рынке, и читает только отзывы, которые это подтверждают, игнорируя негативные. Как называется эта ошибка мышления?", opts:["Ошибка выжившего","Подтверждающее искажение (confirmation bias)","Эффект ореола","Регрессия к среднему"], a:1},
+  {q:"Правило: «Если на карточке буква, то на обратной стороне — чётное число». На столе три карточки (видна только одна сторона): «К», «4», «7». Какие карточки обязательно нужно перевернуть, чтобы проверить правило?", opts:["Только «К»","«К» и «7»","Только «7»","Все три карточки"], a:1},
+  {q:"В комнате 23 случайных человека. Какова примерная вероятность, что хотя бы у двоих из них совпадает день рождения?", opts:["Около 6%","Около 25%","Около 50%","Около 90%"], a:2}
+];
+
+/* =========================================================================
+   DATA — PERSONALITY (forced choice, 6 domains)
+   AN=Аналитик CO=Коммуникатор OR=Организатор ST=Стратег IS=Исполнитель IN=Инноватор
+   ========================================================================= */
+const PERSONALITY_PAIRS = [
+  {a:{t:"Мне интересно погружаться в детали и находить закономерности в данных.", d:"AN"}, b:{t:"Мне интересно объяснять идеи другим и вести живой диалог.", d:"CO"}},
+  {a:{t:"Я люблю анализировать проблему со всех сторон, прежде чем действовать.", d:"AN"}, b:{t:"Я люблю выстраивать чёткую систему и порядок в работе.", d:"OR"}},
+  {a:{t:"Мне важно докопаться до сути и понять «почему».", d:"AN"}, b:{t:"Мне важно довести начатое до конца и получить результат.", d:"IS"}},
+  {a:{t:"Я предпочитаю опираться на проверенные факты и логику.", d:"AN"}, b:{t:"Я предпочитаю пробовать нестандартные, новые подходы.", d:"IN"}},
+  {a:{t:"Мне комфортнее работать через общение и убеждение людей.", d:"CO"}, b:{t:"Мне комфортнее работать через планирование и структуру.", d:"OR"}},
+  {a:{t:"Я лучше всего проявляю себя, когда общаюсь с людьми напрямую.", d:"CO"}, b:{t:"Я лучше всего проявляю себя, когда продумываю план на несколько шагов вперёд.", d:"ST"}},
+  {a:{t:"Мне важно находить общий язык с разными людьми.", d:"CO"}, b:{t:"Мне важно придумывать новые идеи и решения.", d:"IN"}},
+  {a:{t:"Я предпочитаю чёткие процессы и понятные правила.", d:"OR"}, b:{t:"Я предпочитаю смотреть на картину в целом и строить долгосрочную стратегию.", d:"ST"}},
+  {a:{t:"Мне нравится организовывать процесс и ресурсы.", d:"OR"}, b:{t:"Мне нравится непосредственно выполнять работу и видеть быстрый результат.", d:"IS"}},
+  {a:{t:"Я думаю в первую очередь о том, куда мы движемся в долгосрочной перспективе.", d:"ST"}, b:{t:"Я думаю в первую очередь о том, как эффективно выполнить задачу сейчас.", d:"IS"}},
+  {a:{t:"Мне интересно выстраивать стратегию и видеть закономерности.", d:"ST"}, b:{t:"Мне интересно изобретать что-то новое, чего ещё не было.", d:"IN"}},
+  {a:{t:"Я предпочитаю надёжные, проверенные способы работы.", d:"IS"}, b:{t:"Я предпочитаю экспериментировать и искать нестандартные пути.", d:"IN"}},
+  {a:{t:"Мне нравится глубоко разбираться в конкретной задаче, а не смотреть на неё издалека.", d:"AN"}, b:{t:"Мне нравится сначала понять общее направление, а уже потом — детали.", d:"ST"}},
+  {a:{t:"Я лучше всего мотивирую людей личным словом и вовлечённостью в разговор.", d:"CO"}, b:{t:"Я лучше всего мотивирую людей, показывая результат на собственном примере.", d:"IS"}},
+  {a:{t:"Мне важно, чтобы у процесса были чёткие, повторяемые шаги.", d:"OR"}, b:{t:"Мне важно постоянно менять и улучшать процесс, даже если он и так работает.", d:"IN"}},
+  {a:{t:"Я скорее сначала разберусь в данных в одиночку, чем сразу начну обсуждать идею с другими.", d:"AN"}, b:{t:"Я скорее сразу проговорю идею вслух с кем-то, чем буду разбираться в одиночку.", d:"CO"}, mirrors:0},
+  {a:{t:"Мне важнее навести порядок и чёткость в текущих процессах.", d:"OR"}, b:{t:"Мне важнее продумать, куда всё это должно прийти через пару лет.", d:"ST"}, mirrors:7},
+  {a:{t:"Я предпочту проверенный способ, который точно сработает.", d:"IS"}, b:{t:"Я предпочту попробовать способ, которого раньше никто не пробовал.", d:"IN"}, mirrors:11},
+  {a:{t:"Мне важнее опираться на данные и факты, а не на догадки.", d:"AN"}, b:{t:"Мне важнее пробовать смелые, ещё не проверенные идеи.", d:"IN"}, mirrors:3},
+  {a:{t:"Мне комфортнее работать через живой диалог с людьми здесь и сейчас.", d:"CO"}, b:{t:"Мне комфортнее работать через продуманный план на будущее.", d:"ST"}, mirrors:5},
+  {a:{t:"Мне важнее выстроить систему, по которой будет работать вся команда.", d:"OR"}, b:{t:"Мне важнее лично довести конкретное дело до конца.", d:"IS"}, mirrors:8}
+];
+const DOMAIN_NAMES = {AN:"Аналитик", CO:"Коммуникатор", OR:"Организатор", ST:"Стратег", IS:"Исполнитель", IN:"Инноватор"};
+
+/* =========================================================================
+   DATA — MBTI-lite, Likert-scale format (7 statements per axis, like
+   16Personalities / Personality.co). Statements are mixed positively-keyed
+   and reverse-keyed per pole to reduce acquiescence bias.
+   ========================================================================= */
+const MBTI_ITEMS = [
+  {axis:"EI", pole:"E", t:"После насыщенного дня общения с людьми я скорее чувствую заряд энергии, чем усталость."},
+  {axis:"EI", pole:"E", t:"Мне легко заговорить с незнакомым человеком в очереди или на мероприятии."},
+  {axis:"EI", pole:"E", t:"Большая шумная компания скорее заряжает меня, чем утомляет."},
+  {axis:"EI", pole:"I", t:"После насыщенного общения мне обычно нужно время в одиночестве, чтобы восстановиться."},
+  {axis:"EI", pole:"I", t:"Я предпочитаю сначала сформировать мнение в голове и только потом озвучить его."},
+  {axis:"EI", pole:"I", t:"Я довольно избирателен в общении и предпочитаю несколько близких связей широкому кругу знакомых."},
+  {axis:"EI", pole:"E", t:"Я предпочитаю обдумывать идеи вслух, в диалоге, а не молча про себя."},
+
+  {axis:"SN", pole:"S", t:"Мне важнее конкретные факты и детали, чем общие идеи и теории."},
+  {axis:"SN", pole:"N", t:"Меня больше увлекают абстрактные идеи и возможности, чем практические детали."},
+  {axis:"SN", pole:"S", t:"Я доверяю своему прошлому опыту больше, чем догадкам о будущем."},
+  {axis:"SN", pole:"N", t:"Я часто замечаю скрытые связи и закономерности там, где другие видят только разрозненные факты."},
+  {axis:"SN", pole:"S", t:"Мне комфортнее работать с проверенными, устоявшимися методами."},
+  {axis:"SN", pole:"N", t:"Мне быстро становится скучно, если не появляется новых идей или направлений."},
+  {axis:"SN", pole:"S", t:"Читая инструкцию, я предпочитаю сначала точно понять шаги, а не общий смысл."},
+
+  {axis:"TF", pole:"T", t:"Принимая решение, я в первую очередь опираюсь на логику, а не на то, как это повлияет на чувства людей."},
+  {axis:"TF", pole:"F", t:"Для меня гармония в отношениях важнее, чем формальная правота."},
+  {axis:"TF", pole:"T", t:"Мне проще сохранять объективность, даже когда решение неприятно кому-то из близких."},
+  {axis:"TF", pole:"F", t:"Я почти всегда учитываю, как мои слова повлияют на чувства других, прежде чем их сказать."},
+  {axis:"TF", pole:"T", t:"Справедливость — это одинаковые правила для всех, независимо от обстоятельств."},
+  {axis:"TF", pole:"F", t:"Я скорее прислушаюсь к тому, что чувствует человек, чем к тому, кто формально прав."},
+  {axis:"TF", pole:"T", t:"Мне легче дать честную, но жёсткую обратную связь, если того требует ситуация."},
+
+  {axis:"JP", pole:"J", t:"Мне комфортнее, когда день расписан заранее, а не складывается спонтанно."},
+  {axis:"JP", pole:"P", t:"Я обычно продуктивнее ближе к дедлайну, чем если делаю всё заранее."},
+  {axis:"JP", pole:"J", t:"Незавершённые дела вызывают у меня дискомфорт, пока я их не закрою."},
+  {axis:"JP", pole:"P", t:"Мне важно оставлять пространство для импровизации, даже если есть план."},
+  {axis:"JP", pole:"J", t:"Я предпочитаю принять решение и двигаться дальше, а не держать варианты открытыми."},
+  {axis:"JP", pole:"P", t:"Спонтанная смена планов в последний момент меня скорее увлекает, чем раздражает."},
+  {axis:"JP", pole:"J", t:"Порядок и структура в пространстве и делах важны для меня."}
+];
+
+/* =========================================================================
+   DATA — RIASEC (12 items, Likert 1..5)
+   ========================================================================= */
+const RIASEC_ITEMS = [
+  {t:"Работать руками, чинить или собирать технику и механизмы.", k:"R"},
+  {t:"Заниматься физической активностью или работой на открытом воздухе.", k:"R"},
+  {t:"Изучать, как устроены сложные системы или явления.", k:"I"},
+  {t:"Проводить исследования, эксперименты, анализировать данные.", k:"I"},
+  {t:"Создавать что-то новое — писать, рисовать, придумывать дизайн.", k:"A"},
+  {t:"Выражать себя через творчество без строгих рамок.", k:"A"},
+  {t:"Помогать людям решать их проблемы или обучать их.", k:"S"},
+  {t:"Работать в команде, заботясь о людях вокруг.", k:"S"},
+  {t:"Убеждать людей, продавать идеи или продукты.", k:"E"},
+  {t:"Руководить проектом или командой, брать на себя ответственность.", k:"E"},
+  {t:"Работать с чёткими инструкциями, таблицами и структурированными данными.", k:"C"},
+  {t:"Организовывать документы, процессы и следить за порядком.", k:"C"}
+];
+const RIASEC_NAMES = {R:"Реалистичный", I:"Исследовательский", A:"Артистический", S:"Социальный", E:"Предприимчивый", C:"Конвенциональный"};
+
+/* =========================================================================
+   DATA — SJT (situational judgment)
+   ========================================================================= */
+const SJT_SCENARIOS = [
+  {q:"В команде возник спор о том, как решать задачу. Ваши действия?", opts:[
+    {t:"Проанализирую все варианты и предложу решение на основе данных.", d:"AN"},
+    {t:"Соберу всех и постараюсь найти согласие через диалог.", d:"CO"},
+    {t:"Предложу попробовать один вариант на практике и посмотреть на результат.", d:"IS"},
+    {t:"Подумаю, какой вариант лучше впишется в стратегию команды на будущее.", d:"ST"}
+  ]},
+  {q:"Сроки поджимают, а проект ещё не готов. Ваши действия?", opts:[
+    {t:"Составлю чёткий план и распределю задачи.", d:"OR"},
+    {t:"Возьмусь за самую срочную часть и доведу её до конца.", d:"IS"},
+    {t:"Поищу нестандартный способ сократить время выполнения.", d:"IN"},
+    {t:"Договорюсь с коллегами о помощи и перераспределении нагрузки.", d:"CO"}
+  ]},
+  {q:"Нужно представить новый продукт клиенту. Ваш подход?", opts:[
+    {t:"Выстрою живую презентацию, ориентированную на диалог с клиентом.", d:"CO"},
+    {t:"Подготовлю подробный анализ преимуществ и данных.", d:"AN"},
+    {t:"Придумаю нестандартную подачу, которая выделит продукт.", d:"IN"},
+    {t:"Продумаю, как продукт вписывается в долгосрочные потребности клиента.", d:"ST"}
+  ]},
+  {q:"В системе обнаружена ошибка. Ваши действия?", opts:[
+    {t:"Разберу причину ошибки шаг за шагом.", d:"AN"},
+    {t:"Создам чёткую процедуру, чтобы такое больше не повторилось.", d:"OR"},
+    {t:"Оперативно исправлю проблему здесь и сейчас.", d:"IS"},
+    {t:"Предложу новый подход, который исключит саму возможность такой ошибки.", d:"IN"}
+  ]},
+  {q:"Команда потеряла мотивацию. Ваши действия?", opts:[
+    {t:"Проведу открытый разговор о том, что чувствуют люди.", d:"CO"},
+    {t:"Напомню о большой цели и смысле работы.", d:"ST"},
+    {t:"Пересмотрю процессы, чтобы снять лишнюю нагрузку.", d:"OR"},
+    {t:"Возьму инициативу и покажу пример, доведя дело до результата.", d:"IS"}
+  ]},
+  {q:"Появилась возможность попробовать что-то совершенно новое для компании. Ваши действия?", opts:[
+    {t:"С энтузиазмом берусь придумывать и тестировать новые идеи.", d:"IN"},
+    {t:"Сначала тщательно анализирую риски и потенциал.", d:"AN"},
+    {t:"Оцениваю, как это впишется в долгосрочную стратегию компании.", d:"ST"},
+    {t:"Продумываю, как встроить это в существующие процессы.", d:"OR"}
+  ]},
+  {q:"Клиент недоволен результатом и грозит уйти. Ваши действия?", opts:[
+    {t:"Разберу детально, что именно пошло не так и почему.", d:"AN"},
+    {t:"Свяжусь с клиентом лично, чтобы выслушать и снять напряжение.", d:"CO"},
+    {t:"Быстро внесу исправления, чтобы решить проблему здесь и сейчас.", d:"IS"},
+    {t:"Предложу нестандартную компенсацию, которой клиент не ожидает.", d:"IN"}
+  ]},
+  {q:"Вам предложили возглавить новый проект без чёткого технического задания. Ваши действия?", opts:[
+    {t:"Выстрою структуру и распределю роли, прежде чем начинать.", d:"OR"},
+    {t:"Продумаю, как этот проект впишется в стратегию на 2–3 года вперёд.", d:"ST"},
+    {t:"Начну с малого пилотного эксперимента и буду итеративно улучшать.", d:"IN"},
+    {t:"Сфокусируюсь на том, чтобы как можно быстрее показать первый результат.", d:"IS"}
+  ]}
+];
+
+/* =========================================================================
+   DATA — CAREERS
+   ========================================================================= */
+const CAREERS = [
+  {name:"Data Scientist / Аналитик данных", domains:{AN:1,CO:.2,OR:.4,ST:.6,IS:.3,IN:.4}, riasec:{R:.1,I:1,A:.1,S:.1,E:.2,C:.5}, why:"Сильная связь с логикой, анализом данных и исследовательским интересом (I).", faculties:["Прикладная математика и информатика","Data Science / анализ данных","Информационные системы"]},
+  {name:"Продакт-менеджер", domains:{AN:.5,CO:.6,OR:.5,ST:1,IS:.3,IN:.5}, riasec:{R:0,I:.4,A:.2,S:.3,E:1,C:.2}, why:"Стратегическое мышление в сочетании с предприимчивостью (E).", faculties:["Менеджмент","Бизнес-информатика","Экономика"]},
+  {name:"Маркетолог / бренд-менеджер", domains:{AN:.2,CO:1,OR:.3,ST:.4,IS:.2,IN:.7}, riasec:{R:0,I:.2,A:.6,S:.3,E:.9,C:.1}, why:"Коммуникация и креативность (A) плюс предприимчивость (E).", faculties:["Маркетинг","Реклама и связи с общественностью","Медиакоммуникации"]},
+  {name:"Инженер-разработчик ПО", domains:{AN:1,CO:.2,OR:.3,ST:.4,IS:.6,IN:.5}, riasec:{R:.4,I:1,A:.1,S:0,E:.1,C:.3}, why:"Логика и исследовательский интерес (I) с технической стороной (R).", faculties:["Информационные технологии","Программная инженерия","Прикладная математика"]},
+  {name:"HR-специалист / рекрутер", domains:{AN:.1,CO:1,OR:.5,ST:.3,IS:.4,IN:.2}, riasec:{R:0,I:.1,A:.2,S:1,E:.4,C:.4}, why:"Ярко выраженный социальный интерес (S) и коммуникация.", faculties:["Психология","Управление персоналом","Социология"]},
+  {name:"Финансовый аналитик", domains:{AN:1,CO:.2,OR:.6,ST:.4,IS:.4,IN:.1}, riasec:{R:0,I:.5,A:0,S:.1,E:.3,C:1}, why:"Аналитический склад ума и конвенциональный интерес (C) — работа с точными данными.", faculties:["Финансы и кредит","Экономика","Прикладная математика"]},
+  {name:"UX/UI-дизайнер", domains:{AN:.2,CO:.5,OR:.2,ST:.4,IS:.4,IN:1}, riasec:{R:.1,I:.3,A:1,S:.3,E:.2,C:.1}, why:"Художественный интерес (A) и инновационность.", faculties:["Дизайн","Медиадизайн","Компьютерная графика"]},
+  {name:"Проектный менеджер", domains:{AN:.4,CO:.6,OR:1,ST:.6,IS:.5,IN:.2}, riasec:{R:.1,I:.2,A:0,S:.3,E:.5,C:.8}, why:"Организаторские способности (OR) и структурность (C).", faculties:["Менеджмент","Управление проектами","Бизнес-администрирование"]},
+  {name:"Предприниматель / основатель стартапа", domains:{AN:.3,CO:.5,OR:.3,ST:1,IS:.4,IN:1}, riasec:{R:.1,I:.3,A:.3,S:.2,E:1,C:.1}, why:"Стратегия и инновации (IN) на максимуме, предприимчивость (E).", faculties:["Предпринимательство","Инновационный менеджмент","Экономика"]},
+  {name:"Учитель / преподаватель", domains:{AN:.3,CO:1,OR:.4,ST:.3,IS:.6,IN:.3}, riasec:{R:0,I:.3,A:.3,S:1,E:.2,C:.3}, why:"Коммуникация и высокий социальный интерес (S).", faculties:["Педагогическое образование","Психолого-педагогическое образование","Предметная методика"]},
+  {name:"Инженер-технолог / производство", domains:{AN:.4,CO:.2,OR:.6,ST:.3,IS:1,IN:.3}, riasec:{R:1,I:.4,A:0,S:.1,E:.1,C:.5}, why:"Реалистичный интерес (R) и ориентация на выполнение (IS).", faculties:["Машиностроение","Промышленная инженерия","Технология производства"]},
+  {name:"Юрист / бизнес-консультант", domains:{AN:1,CO:.5,OR:.5,ST:.6,IS:.3,IN:.1}, riasec:{R:0,I:.4,A:.1,S:.2,E:.3,C:1}, why:"Аналитика в сочетании с конвенциональной точностью (C).", faculties:["Юриспруденция","Государственное и муниципальное управление","Международные отношения"]}
+];
+
+/* =========================================================================
+   NAVIGATION
+   ========================================================================= */
+function renderStageList(){
+  const ul = document.getElementById("stage-list");
+  ul.innerHTML = STAGES.map(s=>{
+    const idx = STAGES.findIndex(x=>x.id===STATE.screen);
+    const myIdx = STAGES.findIndex(x=>x.id===s.id);
+    let cls = "";
+    if(s.id===STATE.screen) cls="active"; else if(myIdx<idx) cls="done";
+    return `<li class="${cls}"><span class="dot"></span>${s.label}</li>`;
+  }).join("");
+}
+
+function goScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.querySelector(`.screen[data-screen="${name}"]`).classList.add("active");
+  STATE.screen = name;
+  renderStageList();
+  STATE.questionStartTime = Date.now();
+  window.scrollTo(0,0);
+  if(name==="logic") renderLogic();
+  if(name==="personality") renderPersonality();
+  if(name==="mbti") renderMBTI();
+  if(name==="riasec") renderRiasec();
+  if(name==="sjt") renderSJT();
+}
+
+function setMode(m){
+  STATE.mode = m;
+  document.getElementById("mode-adult").classList.toggle("on", m==="adult");
+  document.getElementById("mode-student").classList.toggle("on", m==="student");
+}
+
+function checkStartEnabled(){
+  const ok = document.getElementById("chk-nondiag").checked;
+  document.getElementById("start-btn").disabled = !ok;
+}
+document.addEventListener("DOMContentLoaded", ()=>{
+  document.getElementById("chk-nondiag").addEventListener("change", checkStartEnabled);
+  document.getElementById("chk-camera").addEventListener("change", checkStartEnabled);
+  document.addEventListener("mousemove", ()=>{STATE.mouseMoves++;});
+  renderStageList();
+});
+
+function goCameraSetup(){
+  STATE.cameraOn = document.getElementById("chk-camera").checked;
+  goScreen("camera");
+  if(STATE.cameraOn){ initCamera(); } else {
+    document.getElementById("cam-explainer").textContent = "Вы отключили камеру — вовлечённость будет оцениваться по скорости ответов и активности мыши.";
+    document.getElementById("cam-status").textContent = "Камера выключена";
+    document.getElementById("pulse-mode").textContent = "прокси";
+    document.getElementById("cam-continue").disabled = false;
+  }
+}
+
+/* =========================================================================
+   CAMERA / FACE-API ENGAGEMENT TRACKING
+   ========================================================================= */
+const FACE_MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+
+async function initCamera(){
+  const statusEl = document.getElementById("cam-status");
+  const explainer = document.getElementById("cam-explainer");
+  try{
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js";
+    document.head.appendChild(script);
+    await new Promise((res,rej)=>{script.onload=res; script.onerror=rej;});
+
+    statusEl.textContent = "Загрузка модели…";
+    await faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL);
+    await faceapi.nets.faceExpressionNet.loadFromUri(FACE_MODEL_URL);
+
+    const stream = await navigator.mediaDevices.getUserMedia({video:{width:220,height:165}});
+    const video = document.getElementById("cam-video");
+    video.srcObject = stream;
+    await new Promise(res=>{video.onloadedmetadata=res;});
+
+    STATE.faceApiReady = true;
+    statusEl.textContent = "Готово";
+    explainer.textContent = "Модель загружена. Мы будем считывать выражения лица каждые несколько секунд как дополнительный сигнал вовлечённости.";
+    document.getElementById("cam-continue").disabled = false;
+    document.getElementById("pulse-mode").textContent = "камера";
+
+    setInterval(sampleFace, 2500);
+  }catch(err){
+    statusEl.textContent = "Камера недоступна";
+    explainer.textContent = "Не удалось получить доступ к камере или загрузить модель. Продолжаем на альтернативных сигналах вовлечённости (скорость ответов и активность мыши) — это не помешает пройти тест.";
+    document.getElementById("pulse-mode").textContent = "прокси";
+    document.getElementById("cam-continue").disabled = false;
+    STATE.faceApiReady = false;
+  }
+}
+
+async function sampleFace(){
+  if(!STATE.faceApiReady) return;
+  try{
+    const video = document.getElementById("cam-video");
+    const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+    if(det && det.expressions){
+      const ex = det.expressions;
+      const engagement = Math.max(0, Math.min(1, 1 - ex.neutral));
+      const confusion = Math.max(0, Math.min(1, (ex.sad||0)+(ex.angry||0)+(ex.fearful||0)+(ex.disgusted||0)));
+      STATE.engagementSamples.push({t:Date.now(), engagement, confusion, happy:ex.happy, surprised:ex.surprised});
+      pushPulse(engagement);
+    }
+  }catch(e){ /* silent — camera sampling is best-effort */ }
+}
+
+function recordFallbackEngagement(responseTimeMs){
+  // Faster-than-median response + mouse activity ~ proxy for engagement when no camera.
+  const activity = Math.min(1, STATE.mouseMoves/40);
+  const speed = Math.max(0, Math.min(1, 1 - (responseTimeMs/15000)));
+  const proxy = (activity*0.5 + speed*0.5);
+  STATE.fallbackEngagement.push(proxy);
+  STATE.mouseMoves = 0;
+  pushPulse(proxy);
+}
+
+const pulsePoints = [];
+function pushPulse(v){
+  pulsePoints.push(v);
+  if(pulsePoints.length>40) pulsePoints.shift();
+  const w=200,h=34;
+  const pts = pulsePoints.map((val,i)=>{
+    const x = (i/(Math.max(1,pulsePoints.length-1)))*w;
+    const y = h - (val*h*0.85) - 2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const line = document.getElementById("pulse-line");
+  if(line) line.setAttribute("points", pts);
+}
+
+/* =========================================================================
+   RENDER: LOGIC
+   ========================================================================= */
+function renderLogic(){
+  const i = STATE.logicIndex;
+  const card = document.getElementById("logic-card");
+  document.getElementById("logic-progress").style.width = ((i)/LOGIC_QUESTIONS.length*100)+"%";
+  if(i>=LOGIC_QUESTIONS.length){ goScreen("personality"); return; }
+  const q = LOGIC_QUESTIONS[i];
+  card.innerHTML = `
+    <div class="qcounter">Вопрос ${i+1} из ${LOGIC_QUESTIONS.length}</div>
+    <div class="qtext">${q.q}</div>
+    <div class="opt-grid">${q.opts.map((o,oi)=>`<button class="opt" onclick="answerLogic(${oi})">${o}</button>`).join("")}</div>
+  `;
+}
+function answerLogic(oi){
+  const q = LOGIC_QUESTIONS[STATE.logicIndex];
+  const elapsed = Date.now()-STATE.questionStartTime;
+  STATE.logicTimes.push(elapsed);
+  if(!STATE.faceApiReady) recordFallbackEngagement(elapsed);
+  if(oi===q.a) STATE.logicScore++;
+  STATE.logicIndex++;
+  STATE.questionStartTime = Date.now();
+  renderLogic();
+}
+
+/* =========================================================================
+   RENDER: PERSONALITY
+   ========================================================================= */
+function renderPersonality(){
+  const i = STATE.persIndex;
+  const card = document.getElementById("pers-card");
+  document.getElementById("pers-progress").style.width = ((i)/PERSONALITY_PAIRS.length*100)+"%";
+  if(i>=PERSONALITY_PAIRS.length){ goScreen("mbti"); return; }
+  const p = PERSONALITY_PAIRS[i];
+  card.innerHTML = `
+    <div class="qcounter">Пара ${i+1} из ${PERSONALITY_PAIRS.length} — что вам ближе?</div>
+    <div class="pair-grid">
+      <button class="opt" onclick="answerPersonality('${p.a.d}')">${p.a.t}</button>
+      <button class="opt" onclick="answerPersonality('${p.b.d}')">${p.b.t}</button>
+    </div>
+  `;
+}
+function answerPersonality(domain){
+  const elapsed = Date.now()-STATE.questionStartTime;
+  if(!STATE.faceApiReady) recordFallbackEngagement(elapsed);
+  STATE.persScores[domain]++;
+  STATE.persAnswerLog[STATE.persIndex] = domain;
+  STATE.persIndex++;
+  STATE.questionStartTime = Date.now();
+  renderPersonality();
+}
+
+/* =========================================================================
+   RENDER: MBTI
+   ========================================================================= */
+function renderMBTI(){
+  const i = STATE.mbtiIndex;
+  const card = document.getElementById("mbti-card");
+  document.getElementById("mbti-progress").style.width = ((i)/MBTI_ITEMS.length*100)+"%";
+  if(i>=MBTI_ITEMS.length){ goScreen("riasec"); return; }
+  const m = MBTI_ITEMS[i];
+  card.innerHTML = `
+    <div class="qcounter">Утверждение ${i+1} из ${MBTI_ITEMS.length}</div>
+    <div class="qtext">«${m.t}»</div>
+    <div class="opt-grid">
+      ${[1,2,3,4,5].map(v=>`<button class="opt" onclick="answerMBTI('${m.axis}','${m.pole}',${v})">${["Совершенно не согласен","Скорее не согласен","Нейтрально","Скорее согласен","Полностью согласен"][v-1]}</button>`).join("")}
+    </div>
+  `;
+}
+function answerMBTI(axis, pole, rating){
+  const elapsed = Date.now()-STATE.questionStartTime;
+  if(!STATE.faceApiReady) recordFallbackEngagement(elapsed);
+  const otherPole = {E:"I",I:"E",S:"N",N:"S",T:"F",F:"T",J:"P",P:"J"}[pole];
+  STATE.mbtiScores[axis+"_"+pole] = (STATE.mbtiScores[axis+"_"+pole]||0) + rating;
+  STATE.mbtiScores[axis+"_"+otherPole] = (STATE.mbtiScores[axis+"_"+otherPole]||0) + (6-rating);
+  STATE.mbtiIndex++;
+  STATE.questionStartTime = Date.now();
+  renderMBTI();
+}
+
+/* =========================================================================
+   RENDER: RIASEC
+   ========================================================================= */
+function renderRiasec(){
+  const i = STATE.riasecIndex;
+  const card = document.getElementById("riasec-card");
+  document.getElementById("riasec-progress").style.width = ((i)/RIASEC_ITEMS.length*100)+"%";
+  if(i>=RIASEC_ITEMS.length){ goScreen("sjt"); return; }
+  const item = RIASEC_ITEMS[i];
+  card.innerHTML = `
+    <div class="qcounter">Утверждение ${i+1} из ${RIASEC_ITEMS.length}</div>
+    <div class="qtext">Насколько вам интересно: «${item.t}»</div>
+    <div class="opt-grid">
+      ${[1,2,3,4,5].map(v=>`<button class="opt" onclick="answerRiasec('${item.k}',${v})">${["Совсем не интересно","Скорее не интересно","Нейтрально","Скорее интересно","Очень интересно"][v-1]}</button>`).join("")}
+    </div>
+  `;
+}
+function answerRiasec(key, val){
+  const elapsed = Date.now()-STATE.questionStartTime;
+  if(!STATE.faceApiReady) recordFallbackEngagement(elapsed);
+  STATE.riasecScores[key]+=val;
+  STATE.riasecIndex++;
+  STATE.questionStartTime = Date.now();
+  renderRiasec();
+}
+
+/* =========================================================================
+   RENDER: SJT
+   ========================================================================= */
+function renderSJT(){
+  const i = STATE.sjtIndex;
+  const card = document.getElementById("sjt-card");
+  document.getElementById("sjt-progress").style.width = ((i)/SJT_SCENARIOS.length*100)+"%";
+  if(i>=SJT_SCENARIOS.length){ goScreen("physio"); return; }
+  const s = SJT_SCENARIOS[i];
+  card.innerHTML = `
+    <div class="qcounter">Кейс ${i+1} из ${SJT_SCENARIOS.length}</div>
+    <div class="qtext">${s.q}</div>
+    <div class="opt-grid">${s.opts.map((o,oi)=>`<button class="opt" onclick="answerSJT(${i},${oi})">${o.t}</button>`).join("")}</div>
+  `;
+}
+function answerSJT(qi, oi){
+  const elapsed = Date.now()-STATE.questionStartTime;
+  if(!STATE.faceApiReady) recordFallbackEngagement(elapsed);
+  const domain = SJT_SCENARIOS[qi].opts[oi].d;
+  STATE.sjtScores[domain]++;
+  STATE.sjtIndex++;
+  STATE.questionStartTime = Date.now();
+  renderSJT();
+}
+
+/* =========================================================================
+   SCORING HELPERS
+   ========================================================================= */
+function getDomainMax(){
+  const max = {AN:0,CO:0,OR:0,ST:0,IS:0,IN:0};
+  PERSONALITY_PAIRS.forEach(p=>{ max[p.a.d]++; max[p.b.d]++; });
+  SJT_SCENARIOS.forEach(s=>s.opts.forEach(o=>{ max[o.d]++; }));
+  return max;
+}
+function getDomainPercents(){
+  const maxes = getDomainMax();
+  const out = {};
+  Object.keys(STATE.persScores).forEach(k=>{
+    const raw = STATE.persScores[k] + STATE.sjtScores[k];
+    out[k] = Math.round((raw/(maxes[k]||1))*100);
+  });
+  return out;
+}
+function getConsistencyScore(){
+  let checked=0, matched=0;
+  PERSONALITY_PAIRS.forEach((p,idx)=>{
+    if(p.mirrors===undefined) return;
+    const original = STATE.persAnswerLog[p.mirrors];
+    const mine = STATE.persAnswerLog[idx];
+    if(original!==undefined && mine!==undefined){
+      checked++;
+      if(original===mine) matched++;
+    }
+  });
+  if(checked===0) return null;
+  return Math.round((matched/checked)*100);
+}
+function getRiasecPercents(){
+  const out = {};
+  Object.keys(STATE.riasecScores).forEach(k=>{
+    out[k] = Math.round((STATE.riasecScores[k]/10)*100); // 2 items * 5 max = 10
+  });
+  return out;
+}
+function getMBTIType(){
+  const pick = (axis, l1, l2)=>{
+    const c1 = STATE.mbtiScores[axis+"_"+l1]||0;
+    const c2 = STATE.mbtiScores[axis+"_"+l2]||0;
+    const total = c1+c2 || 1;
+    return {letter: c1>=c2?l1:l2, pct: Math.round((Math.max(c1,c2)/total)*100)};
+  };
+  return {
+    EI: pick("EI","E","I"),
+    SN: pick("SN","S","N"),
+    TF: pick("TF","T","F"),
+    JP: pick("JP","J","P")
+  };
+}
+function getLogicPercent(){ return Math.round((STATE.logicScore/LOGIC_QUESTIONS.length)*100); }
+function getAvgEngagement(){
+  const samples = STATE.faceApiReady ? STATE.engagementSamples.map(s=>s.engagement) : STATE.fallbackEngagement;
+  if(samples.length===0) return null;
+  return Math.round((samples.reduce((a,b)=>a+b,0)/samples.length)*100);
+}
+function getCareerMatches(){
+  const dom = getDomainPercents();
+  const ria = getRiasecPercents();
+  const scored = CAREERS.map(c=>{
+    let domScore=0, domWeight=0;
+    Object.keys(c.domains).forEach(k=>{ domScore += (dom[k]/100)*c.domains[k]; domWeight += c.domains[k]; });
+    let riaScore=0, riaWeight=0;
+    Object.keys(c.riasec).forEach(k=>{ riaScore += (ria[k]/100)*c.riasec[k]; riaWeight += c.riasec[k]; });
+    const combined = (domScore/domWeight)*0.55 + (riaScore/riaWeight)*0.45;
+    return {name:c.name, why:c.why, faculties:c.faculties, pct: Math.round(combined*100)};
+  });
+  scored.sort((a,b)=>b.pct-a.pct);
+  return scored.slice(0,4);
+}
+
+/* =========================================================================
+   RESULTS RENDER
+   ========================================================================= */
+function renderBar(container, label, pct, color){
+  const div = document.createElement("div");
+  div.className="bar-row";
+  div.innerHTML = `<div class="bar-label">${label}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;${color?('background:'+color+';'):''}"></div></div><div class="bar-val num">${pct}%</div>`;
+  container.appendChild(div);
+}
+
+function renderResults(){
+  const dom = getDomainPercents();
+  const ria = getRiasecPercents();
+  const mbti = getMBTIType();
+  const logicPct = getLogicPercent();
+  const eng = getAvgEngagement();
+  const careers = getCareerMatches();
+
+  const consistency = getConsistencyScore();
+
+  const domBox = document.getElementById("domain-bars"); domBox.innerHTML="";
+  Object.keys(dom).sort((a,b)=>dom[b]-dom[a]).forEach(k=>renderBar(domBox, DOMAIN_NAMES[k], dom[k]));
+  if(consistency!==null){
+    const note = document.createElement("div");
+    note.className = "disclaimer-strip";
+    note.innerHTML = `Согласованность ответов: <b>${consistency}%</b> — доля пар-«перепроверок» (заданных другими словами), где вы выбрали тот же домен, что и в первый раз. Это стандартная психометрическая проверка надёжности, а не оценка «правильности» ответов.`;
+    domBox.appendChild(note);
+  }
+
+  const riaBox = document.getElementById("riasec-bars"); riaBox.innerHTML="";
+  Object.keys(ria).sort((a,b)=>ria[b]-ria[a]).forEach(k=>renderBar(riaBox, RIASEC_NAMES[k], ria[k], "#4B3F72"));
+
+  const typeCode = mbti.EI.letter+mbti.SN.letter+mbti.TF.letter+mbti.JP.letter;
+  const mbox = document.getElementById("mbti-result");
+  mbox.innerHTML = `<div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;margin-bottom:14px;">${typeCode}</div>` +
+    [["EI",mbti.EI,"Экстраверсия","Интроверсия"],["SN",mbti.SN,"Сенсорика","Интуиция"],["TF",mbti.TF,"Логика","Этика"],["JP",mbti.JP,"Суждение","Восприятие"]]
+    .map(([code,v,l1,l2])=>`<div class="axis-row"><div class="axis-labels"><span>${l1}</span><b>${v.letter} · ${v.pct}%</b><span>${l2}</span></div><div class="axis-track"><div class="axis-fill" style="width:${v.pct}%"></div></div></div>`).join("");
+
+  const leBox = document.getElementById("logic-engagement-block");
+  leBox.innerHTML = `
+    <div class="bar-row"><div class="bar-label">Логика / крит. мышление</div><div class="bar-track"><div class="bar-fill" style="background:#B5541B;width:${logicPct}%"></div></div><div class="bar-val num">${logicPct}%</div></div>
+    ${eng!==null ? `<div class="bar-row"><div class="bar-label">Средняя вовлечённость</div><div class="bar-track"><div class="bar-fill" style="background:#1F7A5C;width:${eng}%"></div></div><div class="bar-val num">${eng}%</div></div>` : ""}
+    <div class="disclaimer-strip">Вовлечённость измерена по ${STATE.faceApiReady? "мимическим реакциям в моменте":"скорости ответов и активности мыши"} — это дополнительный сигнал интереса к тесту, а не оценка личности или интеллекта.</div>
+  `;
+
+  const carBox = document.getElementById("career-list"); carBox.innerHTML="";
+  careers.forEach(c=>{
+    const div = document.createElement("div");
+    div.className="career-card";
+    div.innerHTML = `<div class="top"><div class="name">${c.name}</div><div class="pct num">${c.pct}%</div></div><div class="why">${c.why}</div>`;
+    carBox.appendChild(div);
+  });
+
+  if(STATE.mode==="student"){
+    document.getElementById("student-block").style.display="block";
+    const fBox = document.getElementById("faculty-list"); fBox.innerHTML="";
+    const facultySet = new Set();
+    careers.slice(0,3).forEach(c=>c.faculties.forEach(f=>facultySet.add(f)));
+    [...facultySet].slice(0,6).forEach(f=>{
+      const div = document.createElement("div");
+      div.className="faculty-item";
+      div.innerHTML = `<b>${f}</b>`;
+      fBox.appendChild(div);
+    });
+    const uniNote = document.createElement("p");
+    uniNote.style.cssText="font-size:13px;color:var(--ink-soft);margin-top:10px;line-height:1.55;";
+    uniNote.textContent = "Ориентир по вузам (уточняйте актуальные программы и проходные баллы на сайтах приёмных комиссий): для технических направлений — Satbayev University, Astana IT University, КБТУ; для широкого профиля с сильной исследовательской базой — Nazarbayev University, КазНУ им. аль-Фараби. Это отправная точка для собственного поиска, а не готовое решение.";
+    fBox.appendChild(uniNote);
+  }
+
+  generateAIReport(dom, ria, typeCode, logicPct, eng, careers, consistency);
+}
+
+/* =========================================================================
+   AI-GENERATED NARRATIVE REPORT (Claude)
+   ========================================================================= */
+async function generateAIReport(dom, ria, typeCode, logicPct, eng, careers, consistency){
+  const el = document.getElementById("ai-report");
+  const topDomains = Object.keys(dom).sort((a,b)=>dom[b]-dom[a]).slice(0,2).map(k=>DOMAIN_NAMES[k]);
+  const topRiasec = Object.keys(ria).sort((a,b)=>ria[b]-ria[a]).slice(0,2).map(k=>RIASEC_NAMES[k]);
+  const summary = `Режим: ${STATE.mode==="student"?"школьник/абитуриент":"взрослый специалист"}.
+Ведущие домены сильных сторон: ${topDomains.join(", ")}.
+Ведущие интересы RIASEC: ${topRiasec.join(", ")}.
+Тип мышления (MBTI-подобный, не строгий диагноз): ${typeCode}.
+Логика/критическое мышление: ${logicPct}%.
+Согласованность ответов (надёжность самоотчёта): ${consistency!==null?consistency+"%":"нет данных"}.
+Вовлечённость во время теста: ${eng!==null?eng+"%":"нет данных"}.
+Топ карьерных направлений: ${careers.map(c=>c.name+" ("+c.pct+"%)").join("; ")}.`;
+
+  const system = "Ты — карьерный консультант, пишешь тёплый, но честный персональный отчёт по результатам психометрического теста, в стиле отчётов Gallup CliftonStrengths (связный текст, не список). Пиши на русском, 130-200 слов, без воды. Обязательно: (1) отметь, что это ориентир, а не диагноз; (2) не используй громкие непроверяемые обещания; (3) если режим — школьник, добавь 1-2 практических совета по выбору факультета/подготовке к поступлению, без выдуманных точных цифр и без названий конкретных вузов.";
+
+  try{
+    const text = await callClaude([{role:"user", content: "Вот данные теста:\n\n"+summary+"\n\nНапиши персональный отчёт."}], system, 700);
+    el.textContent = text;
+  }catch(e){
+    el.textContent = `Ваш профиль сочетает сильные стороны в областях «${topDomains.join(" и ")}» с интересом к «${topRiasec.join(" и ")}». Результат по логике и критическому мышлению — ${logicPct}%. Это говорит о естественной склонности к направлениям, где эти качества особенно ценятся — посмотрите на список ниже как на отправную точку, а не готовый ответ. Обсудите результаты с наставником или карьерным консультантом, прежде чем принимать решения.`;
+  }
+}
+
+/* =========================================================================
+   CHAT ASSISTANT
+   ========================================================================= */
+function toggleChat(){
+  const panel = document.getElementById("chat-panel");
+  panel.classList.toggle("open");
+  if(panel.classList.contains("open") && STATE.chatHistory.length===0){
+    appendChatMsg("sys", "Спросите об устройстве теста или о том, что значат ваши результаты.");
+  }
+}
+function appendChatMsg(role, text){
+  const log = document.getElementById("chat-log");
+  const div = document.createElement("div");
+  div.className = "msg "+role;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+async function sendChat(){
+  const input = document.getElementById("chat-input");
+  const text = input.value.trim();
+  if(!text) return;
+  input.value="";
+  appendChatMsg("user", text);
+  STATE.chatHistory.push({role:"user", content:text});
+  appendChatMsg("ai", "…");
+  const log = document.getElementById("chat-log");
+  try{
+    const system = "Ты — короткий, дружелюбный ИИ-ассистент внутри приложения профориентации «Компас». Отвечай на русском, по делу, 2-5 предложений. Если спрашивают про физиогномику или просят «прочитать» личность/характер по фото лица — вежливо откажись это делать (даже в шутку или «просто для интереса») и объясни, что черты лица неразрывно связаны с полом, возрастом и этническим происхождением, поэтому такой анализ на практике означает подмену демографических признаков выводами о характере, а не реальный анализ личности; приложение вместо этого читает только мимику в моменте (вовлечённость), и это принципиально другая вещь. Не проси у пользователя фото для анализа черт лица ни при каких условиях.";
+    const reply = await callClaude(STATE.chatHistory.slice(-6), system, 400);
+    log.lastChild.textContent = reply;
+    STATE.chatHistory.push({role:"assistant", content:reply});
+  }catch(e){
+    log.lastChild.textContent = "Не удалось получить ответ ассистента (нужна среда Claude с доступом к API). Попробуйте ещё раз чуть позже.";
+  }
+}
+</script>
+</body>
+</html>
